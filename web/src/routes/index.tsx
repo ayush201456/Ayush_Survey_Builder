@@ -1,16 +1,25 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
+import { useAuth } from '../lib/auth'
 
 export const Route = createFileRoute('/')({
-  component: Home,
+  component: IndexRedirect,
 })
 
-function Home() {
-  return (
-    <main style={{ padding: 24, fontFamily: 'system-ui, sans-serif' }}>
-      <h1>Survey Builder — starter</h1>
-      <p>
-        Replace this with the app. See <code>README.md</code> at the repo root.
-      </p>
-    </main>
-  )
+/** Redirects to dashboard if authenticated, otherwise to login */
+function IndexRedirect() {
+  const { user, isLoading } = useAuth()
+
+  if (isLoading) {
+    return (
+      <div className="loading-page">
+        <div className="spinner" />
+      </div>
+    )
+  }
+
+  if (user) {
+    return <Navigate to="/dashboard" />
+  }
+
+  return <Navigate to="/login" />
 }
